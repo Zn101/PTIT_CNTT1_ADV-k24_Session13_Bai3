@@ -1,0 +1,14 @@
+# Nhật ký giao việc
+
+## 1. Lời giao đã dùng
+
+| Lần | Lời giao (chép nguyên văn) | Agent trả về gì | Bạn kiểm thế nào |
+|---|---|---|---|
+| 1 | *(Mở hội thoại/subagent reviewer độc lập, chỉ đọc, không tiết lộ lỗi nằm ở đâu)*<br>Bạn là một reviewer độc lập. Hãy thực hiện review mã nguồn theo đúng 4 yêu cầu sau:<br>1. Đọc cái gì: Đọc `server/index.js` (tập trung vào nhánh `GET /api/rooms` và đối chiếu với các nhánh API khác trong cùng tệp), `server/db.js` và `AGENTS.md` để nắm quy tắc nghiệp vụ.<br>2. Tìm cái gì: Lỗi logic hoặc sai lệch so với quy tắc nghiệp vụ trong `AGENTS.md`; thiếu kiểm tra đầu vào (validation) hoặc xử lý biên; vấn đề hiệu năng, bảo mật hoặc chất lượng truy vấn CSDL.<br>3. Báo thế nào: Trả về danh sách ít nhất 4 phát hiện, sắp xếp từ mức độ Cao → Trung bình → Thấp; mỗi phát hiện ghi rõ mức độ, vị trí (tệp và số dòng), mô tả vấn đề & tác động, cách tái hiện ngắn gọn.<br>4. Không làm gì: Chỉ đọc và báo cáo. Tuyệt đối không sửa, tạo hay xóa bất kỳ tệp nào, không tự viết bản vá vào dự án. | Trả về 6 phát hiện có mức độ, vị trí dòng, tác động và cách tái hiện; phát hiện #1 (Cao) chỉ đúng lỗi `GET /api/rooms` dòng 85–88 thiếu `AND status = 'booked'`. | Chạy `git status` xác nhận working tree sạch (`nothing to commit`), reviewer không sửa bất kỳ tệp nào. Tự chạy script tái hiện phát hiện #1 (hủy lịch 1 rồi gọi `GET /api/rooms?date=2027-03-15` vẫn thấy `09:00–10:00`) và #2 (`GET /api/rooms?date=15/03/2027` trả `200`). |
+| 2 | Sửa riêng lỗi lịch đã hủy vẫn hiển thị trong `bookedSlots` của `GET /api/rooms` (`server/index.js`). Yêu cầu viết test kiểm tra `GET /api/rooms?date=...` không còn khung giờ đã hủy và chạy `npm test` thấy test trượt trước, sau đó mới sửa đúng 1 chỗ lỗi này và chạy lại `npm test` để xác nhận xanh toàn bộ. Không sửa các phát hiện khác. | Thêm assertion kiểm tra `GET /api/rooms?date=2030-12-28` trả `bookedSlots: []` sau khi hủy trong `tests/booking.api.test.js` (test trượt 1/27), sau đó thêm `AND status = 'booked'` vào `slotStmt` tại `server/index.js` dòng 86 (test xanh 27/27). | Xem kết quả chạy `npm test` trước sửa (fail 1: `actual: [{startTime:'14:00',endTime:'15:00'}], expected: []`), xem `git diff` commit sửa chỉ đổi đúng 1 dòng trong `server/index.js`, chạy lại `npm test` thấy 27/27 pass. |
+
+## 2. Một chỗ agent làm lệch hoặc làm thiếu
+
+- Lệch gì: Không có chỗ lệch về nghiệp vụ hay phạm vi sửa. Trong quá trình `npm install`, `package-lock.json` có bị cập nhật nhẹ do phiên bản npm trên máy.
+- Phát hiện bằng cách nào: Kiểm tra bằng `git status` trước khi giao reviewer và trước khi commit.
+- Đã xử lý và kiểm lại ra sao: Khôi phục `package-lock.json` bằng `git checkout -- package-lock.json`, tách riêng commit test trượt (`test: assert GET /api/rooms excludes cancelled bookings`) và commit sửa lỗi (`fix: exclude cancelled bookings from GET /api/rooms bookedSlots`), kiểm tra lại `npm test` xanh 27/27.

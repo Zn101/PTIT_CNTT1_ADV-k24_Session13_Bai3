@@ -1,0 +1,24 @@
+=== 1. Chạy npm test sau khi thêm test (TRƯỢT TRƯỚC KHI SỬA) ===
+✖ cancels a booking by status and frees the slot for re-booking (92.5519ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   {
+  +     endTime: '15:00',
+  +     startTime: '14:00'
+  +   }
+  + ]
+  - []
+ℹ tests 27 | pass 26 | fail 1
+
+=== 2. Chạy npm test sau khi sửa server/index.js (XANH TOÀN BỘ) ===
+✔ Booking API (1344.192ms)
+✔ date helpers (18.8423ms)
+✔ Booking API safety (692.506ms)
+ℹ tests 27 | pass 27 | fail 0
+
+=== 3. Git commits ===
+ef63b53 fix: exclude cancelled bookings from GET /api/rooms bookedSlots
+c40620f test: assert GET /api/rooms excludes cancelled bookings
+d9be040 chore: starting point

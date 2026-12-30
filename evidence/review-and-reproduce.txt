@@ -1,0 +1,9 @@
+=== 1. git status sau khi reviewer độc lập hoàn tất ===
+On branch main
+nothing to commit, working tree clean
+
+=== 2. Tái hiện phát hiện #1 & #2 trước khi sửa ===
+Before cancel room 1: {"id":1,"name":"Phòng Sen","capacity":6,"bookedSlots":[{"startTime":"09:00","endTime":"10:00"}]}
+Cancel booking 1: 200 {"ok":true,"id":1,"status":"cancelled","cancelledIds":[1]}
+After cancel room 1 (BUG - still shows 09:00-10:00): {"id":1,"name":"Phòng Sen","capacity":6,"bookedSlots":[{"startTime":"09:00","endTime":"10:00"}]}
+Invalid date param 15/03/2027: 200 {"id":1,"name":"Phòng Sen","capacity":6,"bookedSlots":[]}
